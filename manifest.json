@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "LinkedIn Feed Cleaner",
-  "version": "1.0",
+  "version": "1.0.0",
   "description": "LinkedIn Feed Cleaner - Remove ads & distractions for a cleaner, faster, and more focused LinkedIn experience. 100% free & open-source.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab"],
   "content_scripts": [
     {
       "matches": ["*://www.linkedin.com/*"],
