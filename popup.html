@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Feed Cleaner</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fff;
+      width: 300px;
+      padding: 0 0 8px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+
+    header img {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0a66c2;
+      line-height: 1;
+    }
+
+    header span {
+      font-size: 11px;
+      color: #666;
+      font-weight: 400;
+    }
+
+    section {
+      padding: 12px 16px 4px;
+    }
+
+    section h2 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 8px 0;
+      gap: 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
+      display: block;
+      line-height: 1.3;
+    }
+
+    .toggle-desc {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      flex-shrink: 0;
+      width: 36px;
+      height: 20px;
+      margin-top: 1px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: #0a66c2;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 4px;
+      border-top: 1px solid #e8e8e8;
+      margin-top: 4px;
+    }
+
+    #status {
+      font-size: 11px;
+      color: #0a66c2;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    #status.visible {
+      opacity: 1;
+    }
+
+    footer a {
+      font-size: 11px;
+      color: #888;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: #0a66c2;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <img src="icon.png" alt="icon">
+    <div>
+      <h1>LinkedIn Feed Cleaner</h1>
+      <span>Choose what to hide from your feed</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Ads &amp; Promotions</h2>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <span class="toggle-label">Promoted posts</span>
+        <span class="toggle-desc">Posts labeled "Promoted" or "Promoted by LinkedIn"</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="filterAds" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <span class="toggle-label">Budget promotions</span>
+        <span class="toggle-desc">"Get more out of your budget" ad campaign widgets</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="filterBudgetPromo" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Suggestions</h2>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <span class="toggle-label">Job suggestions</span>
+        <span class="toggle-desc">"Jobs recommended for you", "Ready for your new gig?", career change nudges</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="filterJobSuggestions" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </section>
+
+  <footer>
+    <span id="status">Saved</span>
+    <a href="https://github.com/duxor/linkedIn-feed-cleaner" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
