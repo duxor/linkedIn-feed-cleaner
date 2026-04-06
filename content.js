@@ -28,8 +28,6 @@
     post.innerHTML = '';
     post.style.height = 'auto';
     post.style.padding = '0 8px';
-    post.style.backgroundColor = '#ffe5e5';
-    post.style.border = '1px solid var(--color-text-low-emphasis, red)';
     post.style.overflow = 'hidden';
 
     const msg = document.createElement('div');
@@ -40,7 +38,7 @@
     link.rel = 'noopener noreferrer';
     link.textContent = 'learn more';
     link.style.textDecoration = 'underline';
-    link.style.color = 'var(--color-text-low-emphasis, red)';
+    link.style.color = 'var(--color-text-low-emphasis)';
     msg.appendChild(label);
     msg.appendChild(link);
     msg.style.fontSize = '12px';
