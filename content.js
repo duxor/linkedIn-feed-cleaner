@@ -1,27 +1,27 @@
 (function () {
-  // Exact-match labels: element's full text must be exactly one of these
+  const DEFAULTS = {
+    filterAds: true,
+    filterBudgetPromo: true,
+    filterJobSuggestions: true,
+  };
+
+  // Exact-match labels: element's full trimmed text must equal one of these
   const AD_LABELS = [
     'promoted',
     'promoted by linkedin',
   ];
 
-  // Section labels: used by LinkedIn for non-organic feed modules
-  const SECTION_LABELS = [
+  const BUDGET_LABELS = [
     'get more out of your budget',
+  ];
+
+  const JOB_LABELS = [
     'jobs recommended for you',
     'ready for your new gig?',
     'starting a new position',
   ];
 
-  function isAdLabel(text) {
-    const normalized = text.toLowerCase();
-    return AD_LABELS.includes(normalized);
-  }
-
-  function isSectionLabel(text) {
-    const normalized = text.toLowerCase();
-    return SECTION_LABELS.includes(normalized);
-  }
+  let settings = { ...DEFAULTS };
 
   function removePost(post) {
     post.classList.add('ad-shrunk');
@@ -31,7 +31,7 @@
     post.style.overflow = 'hidden';
 
     const msg = document.createElement('div');
-    const label = document.createTextNode('ad removed - ');
+    const label = document.createTextNode('ad removed \u2013 ');
     const link = document.createElement('a');
     link.href = 'https://github.com/duxor/linkedIn-feed-cleaner';
     link.target = '_blank';
@@ -49,15 +49,17 @@
     post.appendChild(msg);
   }
 
+  function shouldRemove(normalizedText) {
+    if (settings.filterAds && AD_LABELS.includes(normalizedText)) return true;
+    if (settings.filterBudgetPromo && BUDGET_LABELS.includes(normalizedText)) return true;
+    if (settings.filterJobSuggestions && JOB_LABELS.includes(normalizedText)) return true;
+    return false;
+  }
+
   function shrinkAds() {
     document.querySelectorAll('span, p').forEach(el => {
-      const text = (el.textContent || '').trim();
-
-      // For ad labels ("Promoted"), require exact match to avoid false positives
-      // on posts that merely mention the word in their body text
-      const isAd = isAdLabel(text);
-      const isSection = isSectionLabel(text);
-      if (!isAd && !isSection) return;
+      const text = (el.textContent || '').trim().toLowerCase();
+      if (!shouldRemove(text)) return;
 
       const post = el.closest('div[role="listitem"], div.feed-shared-update-v2, div.feed-shared-update');
       if (!post || post.classList.contains('ad-shrunk')) return;
@@ -66,16 +68,32 @@
     });
   }
 
-  shrinkAds();
-
-  let debounceTimer;
-  function debouncedShrinkAds() {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(shrinkAds, 100);
+  function init(newSettings) {
+    settings = { ...DEFAULTS, ...newSettings };
+    shrinkAds();
   }
 
-  const observer = new MutationObserver(debouncedShrinkAds);
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Load settings then start
+  chrome.storage.sync.get(DEFAULTS, (stored) => {
+    init(stored);
 
-  setInterval(debouncedShrinkAds, 2000);
+    let debounceTimer;
+    function debouncedShrinkAds() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(shrinkAds, 100);
+    }
+
+    const observer = new MutationObserver(debouncedShrinkAds);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    setInterval(debouncedShrinkAds, 2000);
+  });
+
+  // React to settings changes without reloading the page
+  chrome.storage.onChanged.addListener((changes) => {
+    Object.keys(changes).forEach(key => {
+      settings[key] = changes[key].newValue;
+    });
+    shrinkAds();
+  });
 })();
